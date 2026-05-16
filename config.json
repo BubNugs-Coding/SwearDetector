@@ -1,0 +1,14 @@
+{
+  "wordlist_file": "data/en_ldnoobw.txt",
+  "custom_blacklist_file": "data/custom_blacklist.txt",
+  "extra_words": [],
+  "cooldown_seconds": 3.0,
+  "model_size": "small.en",
+  "compute_type": "int8",
+  "sample_rate": 16000,
+  "min_speech_seconds": 0.8,
+  "max_chunk_seconds": 4.0,
+  "energy_threshold": 0.003,
+  "silence_duration_seconds": 0.7,
+  "beep_volume": 10
+}

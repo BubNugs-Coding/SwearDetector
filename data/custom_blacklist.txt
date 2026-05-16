@@ -1,0 +1,2 @@
+# Your personal blacklist — one word or phrase per line
+# Added from the app are saved here automatically.

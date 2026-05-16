@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="SwearDetector listens to your microphone, transcribes speech locally on your Mac, and beeps when you say a blocked word. Free, offline, private." />
+  <title>SwearDetector — mouth monitor for macOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hazard" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <nav class="site-nav" aria-label="Page sections">
+    <div class="hazard" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="wrap">
+      <a class="logo" href="https://github.com/BubNugs-Coding/SwearDetector">SwearDetector</a>
+      <ul class="nav-links">
+        <li><a href="#what">What it is</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#start">Get started</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">macOS · local · free</span>
+        <h1>Catch yourself before the habit sticks.</h1>
+        <p class="lede">
+          SwearDetector is a small desktop app that listens through your microphone,
+          understands what you said, and plays a loud beep when you hit a word on your blocklist.
+          Think swear jar — but automatic, and entirely on your machine.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/BubNugs-Coding/SwearDetector">View on GitHub</a>
+          <a class="btn btn-secondary" href="#start">Install &amp; run</a>
+        </div>
+      </div>
+
+      <aside class="mock-panel" aria-label="Example app screen">
+        <div class="mock-titlebar">
+          <span>SWEAR DETECTOR</span>
+          <span class="mock-badge">ON AIR</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-mic">
+            <strong>MIC: LIVE</strong>
+            <span>Listening. Say something you shouldn't and you'll hear it.</span>
+          </div>
+          <div class="mock-flag">
+            <div class="tag">LAST FLAG</div>
+            <div class="word">SHIT</div>
+            <div style="font-size:0.85rem;color:var(--ink-soft)">Said: "oh shit, sorry"</div>
+          </div>
+          <div class="mock-log">
+            <div>13:02:41  Heard: "oh shit sorry"</div><br />
+            <div class="hit">13:02:41  FLAG — «shit» — punishment beep</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section id="what">
+      <div class="wrap">
+        <p class="section-label">01 — Overview</p>
+        <h2>What is SwearDetector?</h2>
+        <p class="section-intro">
+          It's not cloud AI, not a browser plugin, and not always listening in the background of your whole computer unless you start it.
+          You open the app, arm the mic, and it becomes a real-time coach for the words you want to avoid.
+        </p>
+
+        <div class="card-grid cols-3">
+          <article class="card">
+            <div class="icon">[01]</div>
+            <h3>Listen</h3>
+            <p>Audio comes from your Mac's microphone in short chunks — about every two seconds while armed.</p>
+          </article>
+          <article class="card">
+            <div class="icon">[02]</div>
+            <h3>Understand</h3>
+            <p>A local speech model (Whisper) turns sound into text. Nothing is sent to OpenAI or any API.</p>
+          </article>
+          <article class="card">
+            <div class="icon">[03]</div>
+            <h3>React</h3>
+            <p>If the text matches your blocklist, you get an unmistakable beep — and a log of what was flagged.</p>
+          </article>
+        </div>
+
+        <div class="callout callout-green">
+          <strong>Who is this for?</strong>
+          Anyone building a cleaner speech habit, streaming without slips, or just wanting immediate feedback
+          when they say something they’re trying to quit. You control the word list; the app doesn't judge beyond that.
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <p class="section-label">02 — Under the hood</p>
+        <h2>How it works, step by step</h2>
+        <p class="section-intro">
+          You don't need to know programming to use it. Here's the full journey from sound to beep,
+          in plain language — the same path your Mac runs when the mic is live.
+        </p>
+
+        <div class="pipeline" role="list">
+          <article class="pipe-step" role="listitem">
+            <div class="num">STEP 01</div>
+            <h3>Mic capture</h3>
+            <p>Sounddevice reads your microphone at 16&nbsp;kHz — the rate Whisper expects.</p>
+          </article>
+          <article class="pipe-step" role="listitem">
+            <div class="num">STEP 02</div>
+            <h3>Calibrate</h3>
+            <p>On arm, the app measures room noise and sets sensitivity for quiet built-in mics.</p>
+          </article>
+          <article class="pipe-step highlight" role="listitem">
+            <div class="num">STEP 03</div>
+            <h3>Transcribe</h3>
+            <p>faster-whisper runs <em>small.en</em> on CPU. Audio never leaves your Mac.</p>
+          </article>
+          <article class="pipe-step" role="listitem">
+            <div class="num">STEP 04</div>
+            <h3>Match</h3>
+            <p>Transcript is checked against ~400 built-in terms plus your personal blacklist.</p>
+          </article>
+          <article class="pipe-step alert-step" role="listitem">
+            <div class="num">STEP 05</div>
+            <h3>Beep</h3>
+            <p>A loud punishment sound plays. Cooldown stops beep spam from one slip.</p>
+          </article>
+        </div>
+
+        <div class="detail-block">
+          <h3>1. Microphone → raw audio</h3>
+          <p>
+            When you click <strong>ARM MIC</strong>, the app opens an input stream. Audio arrives in small slices
+            (about a tenth of a second each) and gets stored in a short rolling buffer — roughly the last few seconds.
+            Every ~2 seconds, if there's enough sound above the noise floor, that buffer is sent for processing.
+          </p>
+        </div>
+
+        <div class="detail-block">
+          <h3>2. Why calibration matters</h3>
+          <p>
+            MacBook microphones are quiet in software. A fixed “loudness” threshold often means
+            <em>nothing ever counts as speech</em>. SwearDetector measures ambient noise when you arm the mic,
+            then sets a threshold suited to your room. Quiet speech still gets through; silence is ignored.
+          </p>
+        </div>
+
+        <div class="detail-block">
+          <h3>3. Speech-to-text (Whisper)</h3>
+          <p>
+            <strong>Whisper</strong> is an open-source model from OpenAI that was released for local use.
+            This project uses <strong>faster-whisper</strong>, a faster implementation that runs on your CPU.
+            The <code>small.en</code> model is a balance of speed and accuracy for English.
+            First launch downloads the model once (~500&nbsp;MB); after that it's offline.
+          </p>
+          <p style="margin-top:0.75rem;color:var(--ink-soft)">
+            The app also boosts very quiet recordings before transcription so built-in mics remain usable.
+          </p>
+        </div>
+
+        <div class="detail-block">
+          <h3>4. Blocklist matching</h3>
+          <p>Two lists are merged:</p>
+          <ul>
+            <li><strong>Built-in list</strong> — <code>data/en_ldnoobw.txt</code>, from the community LDNOOBW project (~400 English terms).</li>
+            <li><strong>Your blacklist</strong> — <code>data/custom_blacklist.txt</code>, editable in the app or by hand.</li>
+          </ul>
+          <p style="margin-top:0.75rem">
+            Matching is literal: if the transcript contains a blocked word (with sensible word boundaries),
+            it counts. Multi-word phrases like <code>piece of shit</code> are supported too.
+          </p>
+        </div>
+
+        <div class="detail-block">
+          <h3>5. Punishment &amp; cooldown</h3>
+          <p>
+            Today the punishment is a <strong>loud beep</strong> via macOS <code>afplay</code>.
+            A configurable <strong>cooldown</strong> (default 3 seconds) prevents one swear from triggering five beeps.
+            The UI logs what was heard and what was flagged so you can see false positives and tune the list.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="wrap">
+        <p class="section-label">03 — Privacy</p>
+        <h2>Your voice stays on your Mac</h2>
+        <p class="section-intro">
+          No API keys. No subscription. No uploading audio to a server for “moderation.”
+        </p>
+
+        <div class="card-grid cols-2">
+          <article class="card">
+            <h3>What leaves your computer</h3>
+            <p><strong>Nothing</strong>, during normal use. Model download happens once from Hugging Face mirrors when you first run Whisper — that's the only network touch.</p>
+          </article>
+          <article class="card">
+            <h3>What stays local</h3>
+            <p>Microphone audio, transcripts in the activity log, your custom blacklist file, and config — all on disk in the project folder.</p>
+          </article>
+          <article class="card">
+            <h3>When it listens</h3>
+            <p>Only while you’ve armed the mic in the app. Disarm or quit to stop. macOS still controls mic permission in System Settings.</p>
+          </article>
+          <article class="card">
+            <h3>What it is not</h3>
+            <p>Not a keystroke logger, not a system-wide filter for other apps, and not a replacement for parental controls or workplace policy tools.</p>
+          </article>
+        </div>
+
+        <div class="callout callout-red">
+          <strong>Use responsibly</strong>
+          Don't run this on someone else's machine without their knowledge. The built-in list includes slurs and sexual terms — it's broad by design. Trim or extend the list to fit your goals.
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <p class="section-label">04 — Features</p>
+        <h2>What's in the box</h2>
+
+        <div class="card-grid cols-2">
+          <article class="card">
+            <h3>Workshop-style GUI</h3>
+            <p>Built with Flet — hazard stripes, ON AIR badge, transcript tape, and a personal blacklist editor.</p>
+          </article>
+          <article class="card">
+            <h3>Terminal mode</h3>
+            <p>Run with <code>--cli</code> for a text-only experience if you prefer the command line.</p>
+          </article>
+          <article class="card">
+            <h3>Custom blacklist</h3>
+            <p>Add or remove your own words in the app; saved to <code>custom_blacklist.txt</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Tunable config</h3>
+            <p>Model size, cooldown, mic sensitivity, and beep volume in <code>config.json</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="glossary">
+      <div class="wrap">
+        <p class="section-label">05 — Glossary</p>
+        <h2>Terms explained</h2>
+        <p class="section-intro">Quick reference if the README felt too technical.</p>
+
+        <dl class="glossary">
+          <dt>Blocklist</dt>
+          <dd>Words and phrases that trigger a beep when detected in your speech. Combined built-in + personal lists.</dd>
+
+          <dt>Whisper</dt>
+          <dd>Open-source speech recognition model. Converts audio → text. Runs locally via faster-whisper.</dd>
+
+          <dt>ARM MIC / DISARM</dt>
+          <dd>Start or stop listening. While disarmed, no audio is processed.</dd>
+
+          <dt>Transcript tape</dt>
+          <dd>The scrolling log showing what the app heard and when it flagged something.</dd>
+
+          <dt>Cooldown</dt>
+          <dd>Minimum seconds between beeps so one utterance doesn't spam punishment sounds.</dd>
+
+          <dt>LDNOOBW</dt>
+          <dd>Community-maintained list of English terms (CC-BY-4.0). Source of the default blocklist.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <p class="section-label">06 — Install</p>
+        <h2>Get started on macOS</h2>
+        <p class="section-intro">Requires Python 3.9+, a microphone, and permission to use it.</p>
+
+        <ol class="detail-block" style="list-style:none;padding-left:0">
+          <li style="margin-bottom:1rem"><strong>1.</strong> Clone the repo and create a virtual environment.</li>
+          <li style="margin-bottom:1rem"><strong>2.</strong> Install dependencies from <code>requirements.txt</code>.</li>
+          <li style="margin-bottom:1rem"><strong>3.</strong> Run <code>python -m swear_detector</code> and allow microphone access when macOS asks.</li>
+          <li><strong>4.</strong> Click <strong>ARM MIC</strong>, wait for calibration, then speak.</li>
+        </ol>
+
+        <pre><code>git clone https://github.com/BubNugs-Coding/SwearDetector.git
+cd SwearDetector
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m swear_detector</code></pre>
+
+        <p style="margin-top:1.25rem;color:var(--ink-soft)">
+          Other commands: <code>python -m swear_detector --cli</code> (terminal UI),
+          <code>python -m swear_detector --test-beep</code> (hear the punishment sound).
+        </p>
+
+        <div class="callout" style="margin-top:2rem">
+          <strong>GitHub Pages</strong>
+          You're reading the project showcase. The app itself is a separate download from the repository — this site only documents it.
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <p class="section-label">07 — FAQ</p>
+        <h2>Common questions</h2>
+
+        <article class="faq-item">
+          <h3>MIC is LIVE but nothing appears in the log</h3>
+          <p>Check System Settings → Privacy → Microphone for Terminal or your IDE. Speak clearly; built-in mics are quiet. You should see a “Mic calibrated” line with sensitivity numbers after arming.</p>
+        </article>
+        <article class="faq-item">
+          <h3>It heard me but didn't beep</h3>
+          <p>Whisper may transcribe a word differently than you said (<code>f***</code>, mishearing, etc.). Add variants to your personal blacklist or check the exact text in the log.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Too many false beeps</h3>
+          <p>TV, calls, or roommates can trigger matches. Use headphones, raise <code>energy_threshold</code> slightly, or shorten the built-in list for your use case.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Windows / Linux?</h3>
+          <p>Developed for macOS first (afplay beep, mic quirks). Other platforms may need small changes; contributions welcome.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap">
+        <p class="section-label">08 — Stack</p>
+        <h2>Built with</h2>
+        <p class="section-intro mt-0" style="margin-bottom:1.5rem">Open-source building blocks — no vendor lock-in.</p>
+        <div class="card-grid cols-3">
+          <article class="card"><h3>Python 3</h3><p>App logic, config, matching.</p></article>
+          <article class="card"><h3>faster-whisper</h3><p>Local Whisper inference on CPU.</p></article>
+          <article class="card"><h3>Flet</h3><p>Cross-platform desktop UI.</p></article>
+          <article class="card"><h3>sounddevice</h3><p>Microphone capture via PortAudio.</p></article>
+          <article class="card"><h3>LDNOOBW</h3><p>Default English blocklist (CC-BY-4.0).</p></article>
+          <article class="card"><h3>NumPy</h3><p>Audio buffers and level math.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="hazard" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="wrap">
+      <div>
+        <p class="footer-title">SwearDetector</p>
+        <p style="margin:0">Mouth monitor · local · free<br />Showcase site for GitHub Pages</p>
+      </div>
+      <div>
+        <p class="footer-title">Attribution</p>
+        <p style="margin:0">
+          Default word list: <a href="https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words">LDNOOBW</a> (CC-BY-4.0)<br />
+          Speech: <a href="https://github.com/SYSTRAN/faster-whisper">faster-whisper</a> / OpenAI Whisper
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
