@@ -138,6 +138,9 @@ class SwearDetector:
 
         self._last_beep = now
         self._emit("hit", match=match, text=transcript)
+        from swear_detector.stats import record_hit
+
+        record_hit(self.settings.stats_path, match, transcript)
         self._emit("beep")
         if not self._on_event:
             play_beep(self.settings.beep_volume)

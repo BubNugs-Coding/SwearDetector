@@ -25,6 +25,7 @@
         <li><a href="#what">What it is</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#stats">Swear log</a></li>
         <li><a href="#start">Get started</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
@@ -59,12 +60,12 @@
           </div>
           <div class="mock-flag">
             <div class="tag">LAST FLAG</div>
-            <div class="word">SHIT</div>
-            <div style="font-size:0.85rem;color:var(--ink-soft)">Said: "oh shit, sorry"</div>
+            <div class="word censored">S***</div>
+            <div style="font-size:0.85rem;color:var(--ink-soft)">Said: "oh s***, sorry"</div>
           </div>
           <div class="mock-log">
-            <div>13:02:41  Heard: "oh shit sorry"</div><br />
-            <div class="hit">13:02:41  FLAG — «shit» — punishment beep</div>
+            <div>13:02:41  Heard: "oh s*** sorry"</div><br />
+            <div class="hit">13:02:41  FLAG — «s***» — punishment beep</div>
           </div>
         </div>
       </aside>
@@ -184,7 +185,7 @@
           </ul>
           <p style="margin-top:0.75rem">
             Matching is literal: if the transcript contains a blocked word (with sensible word boundaries),
-            it counts. Multi-word phrases like <code>piece of shit</code> are supported too.
+            it counts. Multi-word phrases (e.g. two-word expletives) are supported too.
           </p>
         </div>
 
@@ -192,7 +193,7 @@
           <h3>5. Punishment &amp; cooldown</h3>
           <p>
             Today the punishment is a <strong>loud beep</strong> via macOS <code>afplay</code>.
-            A configurable <strong>cooldown</strong> (default 3 seconds) prevents one swear from triggering five beeps.
+            A configurable <strong>cooldown</strong> (default 3 seconds) prevents one flag from triggering five beeps.
             The UI logs what was heard and what was flagged so you can see false positives and tune the list.
           </p>
         </div>
@@ -228,14 +229,46 @@
 
         <div class="callout callout-red">
           <strong>Use responsibly</strong>
-          Don't run this on someone else's machine without their knowledge. The built-in list includes slurs and sexual terms — it's broad by design. Trim or extend the list to fit your goals.
+          Don't run this on someone else's machine without their knowledge. The built-in list includes mature language — it's broad by design. Trim or extend the list to fit your goals.
+        </div>
+      </div>
+    </section>
+
+    <section id="stats">
+      <div class="wrap">
+        <p class="section-label">04 — Tracking</p>
+        <h2>Swear log &amp; daily chart</h2>
+        <p class="section-intro">
+          Every flagged word is saved locally with a timestamp. The app shows how many slips you had
+          today, this week, and over time — useful for a term project or personal accountability.
+        </p>
+
+        <div class="stats-demo detail-block">
+          <div class="stats-demo-head">
+            <span class="mono" style="font-weight:700">SWEAR LOG</span>
+            <span class="stats-demo-meta">Today: 2 · Last 7 days: 5 · All time: 12</span>
+          </div>
+          <p class="stats-demo-caption">Daily flags (last 14 days) — sample data for illustration</p>
+          <div class="chart-bars" aria-label="Sample bar chart of daily flags">
+            <div class="chart-bar" style="--h: 18%"><span class="chart-val">0</span><span class="chart-lbl">Mon</span></div>
+            <div class="chart-bar" style="--h: 18%"><span class="chart-val">0</span><span class="chart-lbl">Tue</span></div>
+            <div class="chart-bar" style="--h: 36%"><span class="chart-val">1</span><span class="chart-lbl">Wed</span></div>
+            <div class="chart-bar" style="--h: 54%"><span class="chart-val">2</span><span class="chart-lbl">Thu</span></div>
+            <div class="chart-bar" style="--h: 36%"><span class="chart-val">1</span><span class="chart-lbl">Fri</span></div>
+            <div class="chart-bar" style="--h: 18%"><span class="chart-val">0</span><span class="chart-lbl">Sat</span></div>
+            <div class="chart-bar highlight" style="--h: 72%"><span class="chart-val">2</span><span class="chart-lbl">Sun</span></div>
+          </div>
+          <p style="margin:0.75rem 0 0;font-size:0.9rem;color:var(--ink-soft)">
+            Data lives in <code>data/stats.json</code> on your Mac (not uploaded). You can clear history from the app.
+            Examples on this site use <span class="censored-inline">s***</span> instead of real expletives for school presentations.
+          </p>
         </div>
       </div>
     </section>
 
     <section id="features">
       <div class="wrap">
-        <p class="section-label">04 — Features</p>
+        <p class="section-label">05 — Features</p>
         <h2>What's in the box</h2>
 
         <div class="card-grid cols-2">
@@ -255,13 +288,17 @@
             <h3>Tunable config</h3>
             <p>Model size, cooldown, mic sensitivity, and beep volume in <code>config.json</code>.</p>
           </article>
+          <article class="card">
+            <h3>Swear log</h3>
+            <p>Daily bar chart plus today / week / all-time counts. Stored locally in <code>stats.json</code>.</p>
+          </article>
         </div>
       </div>
     </section>
 
     <section id="glossary">
       <div class="wrap">
-        <p class="section-label">05 — Glossary</p>
+        <p class="section-label">06 — Glossary</p>
         <h2>Terms explained</h2>
         <p class="section-intro">Quick reference if the README felt too technical.</p>
 
@@ -278,6 +315,9 @@
           <dt>Transcript tape</dt>
           <dd>The scrolling log showing what the app heard and when it flagged something.</dd>
 
+          <dt>Swear log</dt>
+          <dd>History of flags with a daily bar chart (today, last 7 days, all time). Saved in <code>stats.json</code> on your machine.</dd>
+
           <dt>Cooldown</dt>
           <dd>Minimum seconds between beeps so one utterance doesn't spam punishment sounds.</dd>
 
@@ -289,7 +329,7 @@
 
     <section id="start">
       <div class="wrap">
-        <p class="section-label">06 — Install</p>
+        <p class="section-label">07 — Install</p>
         <h2>Get started on macOS</h2>
         <p class="section-intro">Requires Python 3.9+, a microphone, and permission to use it.</p>
 
@@ -321,7 +361,7 @@ python -m swear_detector</code></pre>
 
     <section id="faq">
       <div class="wrap">
-        <p class="section-label">07 — FAQ</p>
+        <p class="section-label">08 — FAQ</p>
         <h2>Common questions</h2>
 
         <article class="faq-item">
@@ -330,7 +370,7 @@ python -m swear_detector</code></pre>
         </article>
         <article class="faq-item">
           <h3>It heard me but didn't beep</h3>
-          <p>Whisper may transcribe a word differently than you said (<code>f***</code>, mishearing, etc.). Add variants to your personal blacklist or check the exact text in the log.</p>
+          <p>Whisper may transcribe a word differently than you said (censored spellings, mishearing, etc.). Add variants to your personal blacklist or check the exact text in the log.</p>
         </article>
         <article class="faq-item">
           <h3>Too many false beeps</h3>
@@ -345,7 +385,7 @@ python -m swear_detector</code></pre>
 
     <section id="stack">
       <div class="wrap">
-        <p class="section-label">08 — Stack</p>
+        <p class="section-label">09 — Stack</p>
         <h2>Built with</h2>
         <p class="section-intro mt-0" style="margin-bottom:1.5rem">Open-source building blocks — no vendor lock-in.</p>
         <div class="card-grid cols-3">

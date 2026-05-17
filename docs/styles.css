@@ -632,3 +632,91 @@ code {
 .mt-0 {
   margin-top: 0;
 }
+
+/* School-safe censored examples */
+.censored,
+.censored-inline,
+.mock-flag .word.censored {
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+}
+
+.censored-inline {
+  font-weight: 600;
+  color: var(--alert);
+}
+
+/* Stats demo chart */
+.stats-demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.stats-demo-meta {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.stats-demo-caption {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.35rem;
+  height: 140px;
+  padding: 0.5rem 0.25rem 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.chart-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.chart-bar::before {
+  content: "";
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  height: var(--h, 20%);
+  min-height: 6px;
+  background: var(--rule);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+
+.chart-bar.highlight::before {
+  background: var(--alert);
+}
+
+.chart-val {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chart-lbl {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.6rem;
+  color: var(--ink-soft);
+  text-align: center;
+}

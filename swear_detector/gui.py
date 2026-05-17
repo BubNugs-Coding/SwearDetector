@@ -14,6 +14,7 @@ from swear_detector.beep import play_beep
 from swear_detector.blacklist import add_custom_term, read_custom_terms, remove_custom_term
 from swear_detector.config import Settings, load_settings, reload_blocklist
 from swear_detector.detector import SwearDetector
+from swear_detector.stats import clear_stats, daily_counts, summary
 
 # Warm workshop palette — not dark-mode SaaS
 CREAM = "#efe6d8"
@@ -108,14 +109,13 @@ async def _main(page: ft.Page, settings: Settings) -> None:
     page.theme_mode = ft.ThemeMode.LIGHT
     page.padding = 0
     page.window.width = 460
-    page.window.height = 800
+    page.window.height = 820
     page.window.min_width = 420
-    page.window.min_height = 680
+    page.window.min_height = 640
 
     events: queue.Queue = queue.Queue()
     stop_event: Optional[Event] = None
     worker: Optional[threading.Thread] = None
-    beep_count = 0
     listening = False
     flash_task: Optional[asyncio.Task] = None
 
@@ -400,6 +400,115 @@ async def _main(page: ft.Page, settings: Settings) -> None:
     update_blocklist_stats()
     refresh_custom_list()
 
+    stats_headline = ft.Text("", size=13, color=INK, font_family="Courier New")
+    stats_chart_host = ft.Container(height=118)
+
+    def build_daily_chart() -> ft.Control:
+        daily = daily_counts(settings.stats_path, settings.stats_chart_days)
+        if not any(d.count for d in daily):
+            return ft.Container(
+                content=ft.Text(
+                    "No flags logged yet — data appears when you trigger a beep.",
+                    size=12,
+                    color=INK_SOFT,
+                    italic=True,
+                ),
+                alignment=ft.alignment.center,
+                height=140,
+            )
+
+        max_count = max(d.count for d in daily) or 1
+        bars: list[ft.Control] = []
+        for item in daily:
+            bar_height = max(6, int(100 * item.count / max_count)) if item.count else 6
+            bar_color = ALERT if item.count else RULE
+            bars.append(
+                ft.Column(
+                    [
+                        ft.Text(
+                            str(item.count),
+                            size=10,
+                            color=INK if item.count else INK_SOFT,
+                            font_family="Courier New",
+                        ),
+                        ft.Container(
+                            width=22,
+                            height=bar_height,
+                            bgcolor=bar_color,
+                            border=ft.border.all(1, INK),
+                            border_radius=2,
+                        ),
+                        ft.Text(
+                            item.label,
+                            size=9,
+                            color=INK_SOFT,
+                            font_family="Courier New",
+                            text_align=ft.TextAlign.CENTER,
+                        ),
+                    ],
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=4,
+                )
+            )
+
+        return ft.Row(
+            bars,
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            vertical_alignment=ft.CrossAxisAlignment.END,
+            expand=True,
+        )
+
+    def refresh_stats_panel() -> None:
+        info = summary(settings.stats_path, settings.stats_chart_days)
+        stats_headline.value = (
+            f"Today: {info['today']}   ·   Last 7 days: {info['week']}   ·   "
+            f"All time: {info['total']}"
+        )
+        stats_chart_host.content = build_daily_chart()
+        stat_beeps.value = str(info["today"])
+
+    def on_clear_stats(_: ft.ControlEvent) -> None:
+        clear_stats(settings.stats_path)
+        refresh_stats_panel()
+        append_log("Stats history cleared.")
+        page.update()
+
+    stats_panel = _frame(
+        ft.Column(
+            [
+                ft.Row(
+                    [
+                        ft.Text(
+                            "SWEAR LOG",
+                            size=11,
+                            weight=ft.FontWeight.BOLD,
+                            color=INK,
+                            font_family="Courier New",
+                        ),
+                        ft.Container(expand=True),
+                        ft.TextButton(
+                            "clear history",
+                            style=ft.ButtonStyle(color=INK_SOFT),
+                            on_click=on_clear_stats,
+                        ),
+                    ]
+                ),
+                stats_headline,
+                ft.Text(
+                    f"Daily flags (last {settings.stats_chart_days} days)",
+                    size=10,
+                    color=INK_SOFT,
+                ),
+                stats_chart_host,
+            ],
+            spacing=10,
+        ),
+        bgcolor=PAPER,
+        padding=14,
+    )
+
+    refresh_stats_panel()
+
     log_lines: list[str] = ["Ready — mic is disarmed."]
     log_column = ft.Column(spacing=6, scroll=ft.ScrollMode.AUTO)
 
@@ -438,92 +547,101 @@ async def _main(page: ft.Page, settings: Settings) -> None:
     disarm_btn = _action_button("DISARM", disabled=True)
     beep_btn = _action_button("BEEP TEST")
 
-    content = ft.Container(
-        content=ft.Column(
-            [
-                _hazard_bar(),
-                ft.Container(
-                    content=ft.Column(
+    scroll_body = ft.Column(
+        [
+            ft.Row(
+                [
+                    ft.Column(
                         [
-                            ft.Row(
-                                [
-                                    ft.Column(
-                                        [
-                                            ft.Text(
-                                                "SWEAR",
-                                                size=34,
-                                                weight=ft.FontWeight.BOLD,
-                                                color=INK,
-                                                font_family="Courier New",
-                                                height=0.9,
-                                            ),
-                                            ft.Text(
-                                                "DETECTOR",
-                                                size=34,
-                                                weight=ft.FontWeight.BOLD,
-                                                color=INK,
-                                                font_family="Courier New",
-                                                height=0.9,
-                                            ),
-                                            ft.Text(
-                                                "mouth monitor · runs on your machine",
-                                                size=11,
-                                                color=INK_SOFT,
-                                                italic=True,
-                                            ),
-                                        ],
-                                        spacing=0,
-                                    ),
-                                    ft.Container(expand=True),
-                                    on_air_badge,
-                                ],
-                                vertical_alignment=ft.CrossAxisAlignment.START,
-                            ),
-                            ft.Container(height=14),
-                            mic_panel,
-                            ft.Container(height=10),
-                            violation_panel,
-                            ft.Container(height=10),
-                            stats_bar,
-                            filter_summary,
-                            ft.Container(height=10),
-                            blacklist_panel,
-                            ft.Container(height=10),
                             ft.Text(
-                                "TRANSCRIPT TAPE",
-                                size=10,
+                                "SWEAR",
+                                size=28,
                                 weight=ft.FontWeight.BOLD,
                                 color=INK,
                                 font_family="Courier New",
+                                height=0.9,
                             ),
-                            ft.Container(
-                                content=log_column,
-                                bgcolor=PAPER,
-                                border=ft.border.all(2, INK),
-                                border_radius=3,
-                                padding=12,
-                                height=120,
+                            ft.Text(
+                                "DETECTOR",
+                                size=28,
+                                weight=ft.FontWeight.BOLD,
+                                color=INK,
+                                font_family="Courier New",
+                                height=0.9,
                             ),
-                            ft.Container(height=12),
-                            ft.Row([arm_btn, disarm_btn], spacing=10),
-                            ft.Container(height=8),
-                            beep_btn,
+                            ft.Text(
+                                "mouth monitor · runs on your machine",
+                                size=11,
+                                color=INK_SOFT,
+                                italic=True,
+                            ),
                         ],
                         spacing=0,
-                        expand=True,
                     ),
-                    padding=20,
-                    expand=True,
-                ),
+                    ft.Container(expand=True),
+                    on_air_badge,
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.START,
+            ),
+            ft.Container(height=10),
+            mic_panel,
+            ft.Container(height=8),
+            violation_panel,
+            ft.Container(height=8),
+            stats_bar,
+            filter_summary,
+            ft.Container(height=8),
+            blacklist_panel,
+            ft.Container(height=8),
+            stats_panel,
+            ft.Container(height=8),
+            ft.Text(
+                "TRANSCRIPT TAPE",
+                size=10,
+                weight=ft.FontWeight.BOLD,
+                color=INK,
+                font_family="Courier New",
+            ),
+            ft.Container(
+                content=log_column,
+                bgcolor=PAPER,
+                border=ft.border.all(2, INK),
+                border_radius=3,
+                padding=12,
+                height=88,
+            ),
+            ft.Container(height=8),
+        ],
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        expand=True,
+    )
+
+    control_bar = ft.Container(
+        content=ft.Column(
+            [
+                ft.Row([arm_btn, disarm_btn], spacing=10),
+                beep_btn,
+            ],
+            spacing=8,
+        ),
+        padding=ft.padding.only(left=20, right=20, top=10, bottom=12),
+        bgcolor=CREAM,
+        border=ft.border.only(top=ft.BorderSide(2, INK)),
+    )
+
+    page.add(
+        ft.Column(
+            [
+                _hazard_bar(),
+                ft.Container(content=scroll_body, padding=20, expand=True),
+                control_bar,
                 _hazard_bar(),
             ],
             spacing=0,
             expand=True,
-        ),
-        expand=True,
+        )
     )
-
-    page.add(content)
 
     def set_mic_panel(label: str, hint: str, text_color: str, panel_bg: str = PANEL) -> None:
         mic_status.value = label
@@ -556,7 +674,7 @@ async def _main(page: ft.Page, settings: Settings) -> None:
         page.update()
 
     def handle_event(kind: str, payload: dict) -> None:
-        nonlocal beep_count, listening, stop_event, worker, flash_task
+        nonlocal listening, stop_event, worker, flash_task
 
         if kind == "status":
             set_mic_panel("MIC: LOADING…", str(payload.get("message", "")), HAZARD, "#3a3628")
@@ -593,12 +711,12 @@ async def _main(page: ft.Page, settings: Settings) -> None:
             stamp_text.color = ALERT
             hit_stamp.bgcolor = ALERT_BG
             append_log(f"FLAG — «{match}» — punishment beep")
+            refresh_stats_panel()
             if flash_task and not flash_task.done():
                 flash_task.cancel()
             flash_task = page.run_task(flash_violation)
         elif kind == "beep":
-            beep_count += 1
-            stat_beeps.value = str(beep_count)
+            refresh_stats_panel()
             play_beep(settings.beep_volume)
         elif kind == "stopped":
             listening = False
@@ -611,6 +729,7 @@ async def _main(page: ft.Page, settings: Settings) -> None:
             )
             arm_btn.disabled = False
             disarm_btn.disabled = True
+            refresh_stats_panel()
         elif kind == "error":
             msg = str(payload.get("message", "Unknown error"))
             set_mic_panel("MIC: ERROR", msg, ALERT, "#3d2020")

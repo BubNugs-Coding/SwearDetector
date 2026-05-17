@@ -1,6 +1,8 @@
 {
   "wordlist_file": "data/en_ldnoobw.txt",
   "custom_blacklist_file": "data/custom_blacklist.txt",
+  "stats_file": "data/stats.json",
+  "stats_chart_days": 14,
   "extra_words": [],
   "cooldown_seconds": 3.0,
   "model_size": "small.en",

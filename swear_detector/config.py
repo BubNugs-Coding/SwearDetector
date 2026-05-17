@@ -11,10 +11,15 @@ DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.json"
 DEFAULT_CUSTOM_BLACKLIST = "data/custom_blacklist.txt"
 
 
+DEFAULT_STATS_FILE = "data/stats.json"
+
+
 @dataclass
 class Settings:
     config_path: Path
     custom_blacklist_path: Path
+    stats_path: Path
+    stats_chart_days: int
     blocklist: Blocklist
     cooldown_seconds: float
     model_size: str
@@ -60,6 +65,8 @@ def load_settings(path: Optional[Path] = None) -> Settings:
 
     custom_file = data.get("custom_blacklist_file", DEFAULT_CUSTOM_BLACKLIST)
     custom_path = (config_dir / custom_file).resolve()
+    stats_file = data.get("stats_file", DEFAULT_STATS_FILE)
+    stats_path = (config_dir / stats_file).resolve()
 
     blocklist = load_blocklist(
         config_dir=config_dir,
@@ -74,6 +81,8 @@ def load_settings(path: Optional[Path] = None) -> Settings:
     return Settings(
         config_path=config_path,
         custom_blacklist_path=custom_path,
+        stats_path=stats_path,
+        stats_chart_days=int(data.get("stats_chart_days", 14)),
         blocklist=blocklist,
         cooldown_seconds=float(data.get("cooldown_seconds", 3.0)),
         model_size=str(data.get("model_size", "small.en")),

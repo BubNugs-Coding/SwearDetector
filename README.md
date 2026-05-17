@@ -53,6 +53,8 @@ Edit `config.json`:
 - **cooldown_seconds** — minimum time between beeps
 - **model_size** — Whisper model (`small.en` default; try `base.en` if too slow, `medium.en` if you want more accuracy)
 - **energy_threshold** — lower = more sensitive mic triggering (may pick up background noise)
+- **stats_file** — where daily flag history is saved (default: `data/stats.json`, gitignored)
+- **stats_chart_days** — how many days appear in the bar chart (default: 14)
 
 ## Stop
 

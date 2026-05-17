@@ -5,3 +5,4 @@ venv/
 .env
 .DS_Store
 *.egg-info/
+data/stats.json
